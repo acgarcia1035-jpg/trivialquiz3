@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trivial quiz</title>
+    <style>
+	.q-image {
+            max-width: 100%; /* <-- Esta es la clave */
+            height: auto;
+            border-radius: 8px;
+            margin: 10px 0;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #FEF5E7; /* Color verde crema */
+            color: #333;
+            text-align: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 700px;
+            margin: 50px auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        h1 {
+            color: #004d40; /* Verde Oscuro */
+            margin-bottom: 20px;
+        }
+        .question-box {
+            margin-bottom: 25px;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            text-align: left;
+        }
+        .question-box p {
+            font-weight: bold;
+            font-size: 1.2em;
+            color: #004d40; /* Verde Oscuro para las preguntas */
+        }
+        input[type="text"] {
+            width: 80%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 2px solid #004d40;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #f4791f; /* Naranja de contraste */
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #e66e1a;
+        }
+        .result {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            min-height: 30px;
+        }
+        .correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        #final-clue {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #004d40;
+            color: white;
+            border-radius: 10px;
+            font-size: 1.2em;
+            display: none; /* Oculto inicialmente */
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Geografía peninsular</h1>
+        <p>Veamos tus dotes detectivescas 🕵️. A ver si eres capaz de encontrar el regalo... </p>
+        
+        <div class="question-box" id="q1">
+            <p>1. ¡Empezamos! La siguiente imagen representa la silueta de una Comunidad Autónoma, ¿puedes adivinar de cuál?🧐</p>
+	    <img src="silueta.jpg" alt="silueta Comunidad" class="q-image">
+            <input type="text" id="answer1" placeholder="Tu respuesta...">
+            <button onclick="checkAnswer(1, 'cantabria', 'Espero que no hayas utilizado la IA... ;)')">Comprobar</button>
+            <div class="result" id="r1"></div>
+        </div>
+
+        <div class="question-box" id="q2" style="display:none;">
+            <p>2. Cantabria es tan bonita. Buena comida🫘🍖🥧, playas🏄🏻, montañas espectaculares⛰️... Hablando de montañas, ¿sabes cual es la más famosa? </p>
+            <input type="text" id="answer2" placeholder="Tu respuesta...">
+            <button onclick="checkAnswer(2, 'Picos de Europa', 'Este parque nacional es el segundo más visitado de España.')">Comprobar</button>
+            <div class="result" id="r2"></div>
+        </div>
+        
+        <div class="question-box" id="q3" style="display:none;">
+            <p>3. Puedes hacer infinidad de ruta en los picos, pero primero hay que llegar ahí arriba. ¿Se te ocurre cómo subir a la montaña?</p>
+            <input type="text" id="answer3" placeholder="Tu respuesta...">
+            <button onclick="checkAnswer(3, 'Teleférico', 'Si no tienes mucho vértigo...😅')">Comprobar</button>
+            <div class="result" id="r3"></div>
+        </div>
+
+        <div class="question-box" id="q4" style="display:none;">
+            <p>4. Los Picos de Europa son espectaculares. Pero después de una excursión a la montaña, lo ideal es bajar el ritmo y un poco de relax. ¡Ojalá se pudieran combinar ambos! Espera, puede que sea posible... pero tendrás que encontrar el sitio...</p>
+            <input type="text" id="answer4" placeholder="Tu respuesta...">
+            <button onclick="checkAnswer(4, 'Cuevas termales', 'Prepárate para el contraste de temperaturas...')">Comprobar</button>
+            <div class="result" id="r4"></div>
+        </div>
+        
+        <div id="final-clue">
+            <h2>🎉 ¡REGALO DESVELADO! 🎉</h2>
+            <p>Tu recompensa por resolver el enigma es:</p>
+            <h3>**Un fin de semana de montaña en los Picos de Europa, con un pase por las cuevas termales de La Hermida **</h3>
+            <p>¡Prepara las Salomon y el bañador! 🛀</p>
+        </div>
+    </div>
+
+    <script>
+    // 1. LISTA DE FONDOS
+    // El índice 0 no se usa (el fondo inicial ya está en el CSS), empezamos en el índice 1
+    const backgrounds = [
+        null, // Espacio reservado para el índice 0
+        'fondo1.png', // Fondo que aparece al acertar la Pregunta 1
+        'fondo2.jpg', // Fondo que aparece al acertar la Pregunta 2
+        'fondo3.jpg', // Fondo que aparece al acertar la Pregunta 3
+        'fondo4.jpg', // Fondo que aparece al acertar la Pregunta 4
+        'fondo-final.jpg' // Fondo que aparece al acertar la Pregunta 5 (Regalo Final)
+    ];
+
+    function normalizeText(text) {
+        if (!text) return "";
+        return text.toLowerCase().trim().replace(/[^a-z0-9áéíóúüñ]/g, '');
+    }
+    
+    function checkAnswer(questionNumber, correctAnswer, clue) {
+        const resultElement = document.getElementById('r' + questionNumber);
+        const inputElement = document.getElementById('answer' + questionNumber);
+        const userAnswer = inputElement.value;
+        const normalizedUserAnswer = normalizeText(userAnswer);
+        const normalizedCorrectAnswer = normalizeText(correctAnswer);
+        
+        // Si no ha escrito nada
+        if (!userAnswer.trim()) {
+            resultElement.className = 'result incorrect';
+            resultElement.innerHTML = '¡Debes escribir algo para comprobar!';
+            return; 
+        }
+
+        // Deshabilitar el botón y el campo tras el intento
+        inputElement.disabled = true;
+        document.querySelector(`#q${questionNumber} button`).disabled = true;
+
+        // Si es correcta
+        if (normalizedUserAnswer === normalizedCorrectAnswer) {
+            resultElement.className = 'result correct';
+            resultElement.innerHTML = `¡Correcto! ${clue}`;
+
+            // *** CÓDIGO CLAVE PARA CAMBIAR EL FONDO ***
+            const nextBackgroundIndex = questionNumber;
+            if (backgrounds[nextBackgroundIndex]) {
+                const newImage = backgrounds[nextBackgroundIndex];
+                // Aplica la nueva imagen de fondo al elemento <body>
+                document.body.style.backgroundImage = `url('${newImage}')`; 
+                // Añade una pequeña transición suave para el cambio de fondo (opcional)
+                document.body.style.transition = 'background-image 1.5s ease-in-out';
+            }
+            // ********************************************
+
+            
+            // Muestra la siguiente pregunta (si existe)
+            const nextQuestion = document.getElementById('q' + (questionNumber + 1));
+            if (nextQuestion) {
+                nextQuestion.style.display = 'block';
+            }
+            
+            // Si es la última pregunta, muestra el regalo final
+            if (questionNumber === 4) {
+                document.getElementById('final-clue').style.display = 'block';
+            }
+        } else {
+            // Si es incorrecta
+            resultElement.className = 'result incorrect';
+            resultElement.innerHTML = 'Incorrecto. Vuelve a intentarlo...';
+            inputElement.disabled = false;
+            document.querySelector(`#q${questionNumber} button`).disabled = false;
+        }
+    }
+
+    // Si estás usando la función unlockNext para H5P, modifícala también:
+    function unlockNext(questionNumber, clue) {
+        const resultElement = document.getElementById('r' + questionNumber);
+        
+        resultElement.className = 'result correct';
+        resultElement.innerHTML = `¡Bien hecho! ${clue}`;
+        
+        // *** CÓDIGO CLAVE PARA CAMBIAR EL FONDO (para H5P) ***
+        const nextBackgroundIndex = questionNumber;
+        if (backgrounds[nextBackgroundIndex]) {
+            const newImage = backgrounds[nextBackgroundIndex];
+            document.body.style.backgroundImage = `url('${newImage}')`;
+            document.body.style.transition = 'background-image 1.5s ease-in-out';
+        }
+        // ******************************************************
+
+        // Muestra la siguiente pregunta
+        const nextQuestion = document.getElementById('q' + (questionNumber + 1));
+        if (nextQuestion) {
+            nextQuestion.style.display = 'block';
+        }
+        
+        // Si es la última pregunta, muestra el regalo final
+        if (questionNumber === 5) { 
+            document.getElementById('final-clue').style.display = 'block';
+        }
+        
+        // Deshabilita el botón "Continuar"
+        document.querySelector(`#q${questionNumber} button`).disabled = true;
+    }
+</script>
+</body>
+</html>
